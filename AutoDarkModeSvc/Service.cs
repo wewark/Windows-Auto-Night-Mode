@@ -57,6 +57,7 @@ class Service : Form
     public readonly ToolStripMenuItem toggleThemeItem = new();
     public readonly ToolStripMenuItem pauseThemeSwitchItem = new();
     public readonly ToolStripMenuItem tryFixTheme = new();
+    public readonly ToolStripMenuItem openAppItem = new();
 
     private readonly ToolStripProfessionalRenderer toolStripDarkRenderer = new DarkRenderer();
     private readonly ToolStripProfessionalRenderer toolStripDefaultRenderer = new();
@@ -74,11 +75,13 @@ class Service : Form
         toggleThemeItem.Name = "toggleTheme";
         pauseThemeSwitchItem.Name = "pauseThemeSwitch";
         tryFixTheme.Name = "tryFixTheme";
+        openAppItem.Name = "openApp";
         forceDarkMenuItem.Text = Strings.Resources.TrayMenuItem_ForceDarkTheme;
         forceLightMenuItem.Text = Strings.Resources.TrayMenuItem_ForceLightTheme;
         autoThemeSwitchingItem.Text = Strings.Resources.TrayMenuItem_AutomaticThemeSwitch;
         toggleThemeItem.Text = Strings.Resources.TrayMenuItem_ToggleTheme;
         tryFixTheme.Text = Strings.Resources.TrayMenuItem_TryFixTheme;
+        openAppItem.Text = Strings.Resources.TrayMenuItem_OpenApp;
 
         NotifyIcon = new NotifyIcon();
         state.SetNotifyIcon(NotifyIcon);
@@ -159,10 +162,13 @@ class Service : Form
         toggleThemeItem.Click += new EventHandler(ToggleTheme);
         pauseThemeSwitchItem.Click += new EventHandler(PauseThemeSwitch);
         tryFixTheme.Click += new EventHandler(TryFixTheme);
+        openAppItem.Click += new EventHandler(OpenAppFromTrayMenu);
 
         NotifyIcon.Text = "Auto Dark Mode";
         state.UpdateNotifyIcon(builder);
-        NotifyIcon.MouseDown += new MouseEventHandler(HandleTrayIconClick);
+        // MouseClick instead of MouseDown: it is raised once per gesture, so a double click
+        // still triggers a single action and nothing has to wait for the double click timer
+        NotifyIcon.MouseClick += new MouseEventHandler(HandleTrayIconClick);
         NotifyIcon.ContextMenuStrip = new ContextMenuStrip();
         NotifyIcon.ContextMenuStrip.Opened += UpdateContextMenu;
         NotifyIcon.ContextMenuStrip.Items.Add(openConfigDirItem);
@@ -175,6 +181,10 @@ class Service : Form
         NotifyIcon.ContextMenuStrip.Items.Insert(0, toggleThemeItem);
         NotifyIcon.ContextMenuStrip.Items.Insert(0, pauseThemeSwitchItem);
         NotifyIcon.ContextMenuStrip.Items.Insert(0, autoThemeSwitchingItem);
+        NotifyIcon.ContextMenuStrip.Items.Insert(0, openAppItem);
+
+        // keep the app reachable when left click is configured to do something else
+        openAppItem.Font = new Font(openAppItem.Font, FontStyle.Bold);
 
         //NotifyIcon.ContextMenuStrip.ForeColor = Color.FromArgb(232, 232, 232);
 
@@ -469,6 +479,11 @@ class Service : Form
                 OpenApp(sender, e);
                 break;
         }
+    }
+
+    private void OpenAppFromTrayMenu(object sender, EventArgs e)
+    {
+        OpenApp(sender, new MouseEventArgs(MouseButtons.Left, 1, 0, 0, 0));
     }
 
     private void OpenApp(object sender, MouseEventArgs e)

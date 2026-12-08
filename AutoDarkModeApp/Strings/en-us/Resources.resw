@@ -797,13 +797,10 @@ Currently installed version: {0}, new version: {1}</value>
     <value>Translator: Armin Osaj &amp; Samuel Schiegg</value>
   </data>
   <data name="TrayIconLeftClickAction" xml:space="preserve">
-    <value>Left-click action</value>
+    <value>Tray icon left-click action</value>
   </data>
-  <data name="TrayIconLeftClickActionDescription" xml:space="preserve">
-    <value>Choose what a left click does</value>
-  </data>
-  <data name="TrayIconLeftClickAction_OpenApp" xml:space="preserve">
-    <value>Open app</value>
+  <data name="TrayIconLeftClickAction_OpenSettings" xml:space="preserve">
+    <value>Open settings</value>
   </data>
   <data name="TrayIconLeftClickAction_ToggleTheme" xml:space="preserve">
     <value>Toggle theme</value>
