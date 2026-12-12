@@ -61,6 +61,8 @@ class Service : Form
 
     private readonly ToolStripProfessionalRenderer toolStripDarkRenderer = new DarkRenderer();
     private readonly ToolStripProfessionalRenderer toolStripDefaultRenderer = new();
+    private readonly Font trayMenuBoldFont = new(SystemFonts.MenuFont, FontStyle.Bold);
+    private readonly Font trayMenuRegularFont = new(SystemFonts.MenuFont, FontStyle.Regular);
 
     private bool closeApp = true;
     private bool admReady = false;
@@ -170,7 +172,7 @@ class Service : Form
         // still triggers a single action and nothing has to wait for the double click timer
         NotifyIcon.MouseClick += new MouseEventHandler(HandleTrayIconClick);
         NotifyIcon.ContextMenuStrip = new ContextMenuStrip();
-        NotifyIcon.ContextMenuStrip.Opened += UpdateContextMenu;
+        NotifyIcon.ContextMenuStrip.Opening += UpdateContextMenu;
         NotifyIcon.ContextMenuStrip.Items.Add(openConfigDirItem);
         NotifyIcon.ContextMenuStrip.Items.Add("-");
         NotifyIcon.ContextMenuStrip.Items.Add(exitMenuItem);
@@ -182,9 +184,6 @@ class Service : Form
         NotifyIcon.ContextMenuStrip.Items.Insert(0, pauseThemeSwitchItem);
         NotifyIcon.ContextMenuStrip.Items.Insert(0, autoThemeSwitchingItem);
         NotifyIcon.ContextMenuStrip.Items.Insert(0, openAppItem);
-
-        // keep the app reachable when left click is configured to do something else
-        openAppItem.Font = new Font(openAppItem.Font, FontStyle.Bold);
 
         //NotifyIcon.ContextMenuStrip.ForeColor = Color.FromArgb(232, 232, 232);
 
@@ -226,6 +225,11 @@ class Service : Form
             forceLightMenuItem.Checked = false;
         }
         autoThemeSwitchingItem.Checked = builder.Config.AutoThemeSwitchingEnabled;
+
+        // a bold item indicates the default action, i.e. what a left click on the tray icon does
+        bool toggleThemeIsDefault = builder.Config.Tunable.TrayIconLeftClickAction == TrayIconLeftClickAction.ToggleTheme;
+        openAppItem.Font = toggleThemeIsDefault ? trayMenuRegularFont : trayMenuBoldFont;
+        toggleThemeItem.Font = toggleThemeIsDefault ? trayMenuBoldFont : trayMenuRegularFont;
 
         if (builder.Config.AutoThemeSwitchingEnabled) pauseThemeSwitchItem.Visible = true;
         else pauseThemeSwitchItem.Visible = false;
